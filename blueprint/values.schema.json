@@ -1,0 +1,373 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "default": "aso-sample",
+      "description": "The name of the composition and Virtual Machine.",
+      "title": "name",
+      "type": "string"
+    },
+    "resourceGroupName": {
+      "default": "aso-sample-rg",
+      "description": "The Resource Group to create the Virtual Machine in.",
+      "title": "resourceGroupName",
+      "type": "string"
+    },
+    "vmComputerName": {
+      "default": "poppy",
+      "description": "The name of the computer inside of the Virtual Machine.",
+      "title": "vmComputerName",
+      "type": "string"
+    },
+    "vmAdminUsername": {
+      "default": "userAdmin",
+      "description": "The username of the computer inside of the Virtual Machine.",
+      "title": "vmAdminUsername",
+      "type": "string"
+    },
+    "vmPassword": {
+      "default": "Password123%",
+      "description": "The password of the computer inside of the Virtual Machine.",
+      "title": "vmPassword",
+      "type": "string"
+    },
+    "vmSize": {
+      "default": "Standard_B2s",
+      "description": "The size of the Virtual Machine.",
+      "title": "vmSize",
+      "type": "string"
+    },
+    "armRegionName": {
+      "default": "westus3",
+      "description": "The region to create the Virtual Machine in.",
+      "title": "armRegionName",
+      "type": "string"
+    },
+    "webhook": {
+      "additionalProperties": true,
+      "description": "Webhook configuration, the certificare and the service should match the OPA install. Default values match the krateo-installer.",
+      "properties": {
+        "enabled": {
+          "default": true,
+          "description": "Enable the webhook dependency (enable/disable OPA policies).",
+          "title": "enabled",
+          "type": "boolean"
+        },
+        "useHttps": {
+          "default": true,
+          "description": "Use TLS encryption for webhook calls.",
+          "title": "useHttps",
+          "type": "boolean"
+        },
+        "generatedCerts": {
+          "default": true,
+          "description": "If set to true, the chart will look for the certsSecretRef secret, otherwise, it will use the \"CA\" field.",
+          "title": "generatedCerts",
+          "type": "boolean"
+        },
+        "certsSecretRef": {
+          "additionalProperties": false,
+          "description": "Object reference to the certificate bundle. The webhook lookup will look for the field \"caBundle\".",
+          "properties": {
+            "name": {
+              "default": "opa-kube-mgmt-cert",
+              "description": "The name of the certificate secret.",
+              "title": "name",
+              "type": "string"
+            },
+            "namespace": {
+              "default": "krateo-system",
+              "description": "The namespace of the certificate secret.",
+              "title": "namespace",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "namespace"
+          ],
+          "title": "certsSecretRef",
+          "type": "object"
+        },
+        "CA": {
+          "description": "CA bundle for the HTTPS TLS connection to the webhook.",
+          "title": "CA",
+          "type": "string"
+        },
+        "fullnameOverride": {
+          "default": "mutating-webhook-vmazures",
+          "description": "Name of the webhook. Suggested to include the name of the resource for this composition.",
+          "title": "fullnameOverride",
+          "type": "string"
+        },
+        "namespaceSelector": {
+          "additionalProperties": false,
+          "description": "Adds a namespace selector to the admission controller webhook.",
+          "properties": {
+            "matchExpressions": {
+              "description": "Match expression for the namespace selector.",
+              "items": {
+                "properties": {
+                  "key": {
+                    "description": "Label key.",
+                    "type": "string"
+                  },
+                  "operator": {
+                    "description": "Operator type.",
+                    "enum": [
+                      "In",
+                      "NotIn",
+                      "Exists"
+                    ],
+                    "type": "string"
+                  },
+                  "values": {
+                    "description": "Values to match selector to.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              "title": "matchExpressions",
+              "type": "array"
+            }
+          },
+          "title": "namespaceSelector",
+          "type": "object"
+        },
+        "service": {
+          "additionalProperties": false,
+          "description": "OPA service.",
+          "properties": {
+            "name": {
+              "default": "opa-kube-mgmt",
+              "description": "The name of the service object.",
+              "title": "name",
+              "type": "string"
+            },
+            "namespace": {
+              "default": "krateo-system",
+              "description": "The namespace of the service object.",
+              "title": "namespace",
+              "type": "string"
+            },
+            "port": {
+              "default": 8181,
+              "description": "The port of the service object.",
+              "title": "port",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "name",
+            "namespace",
+            "port"
+          ],
+          "title": "service",
+          "type": "object"
+        },
+        "sideEffect": {
+          "default": "None",
+          "description": "SideEffectClass for the webhook, setting to NoneOnDryRun enables dry-run.",
+          "enum": [
+            "None",
+            "NoneOnDryRun"
+          ],
+          "title": "sideEffect",
+          "type": "string"
+        }
+      },
+      "required": [
+        "enabled",
+        "fullnameOverride",
+        "sideEffect",
+        "useHttps",
+        "generatedCerts",
+        "certsSecretRef",
+        "service"
+      ],
+      "title": "webhook",
+      "type": "object"
+    },
+    "metricExporter": {
+      "additionalProperties": false,
+      "description": "Values for the ExporterScraperConfig, collecting usage metrics on the VM created.",
+      "properties": {
+        "timespan": {
+          "default": "month",
+          "description": "Timeframe to gather usage metrics from the Virtual Machine for.",
+          "enum": [
+            "day",
+            "month",
+            "year"
+          ],
+          "title": "timespan",
+          "type": "string"
+        },
+        "interval": {
+          "default": "PT15M",
+          "description": "Granularity to gather usage metrics from the Virtual Machine for.",
+          "enum": [
+            "PT1M",
+            "PT15M",
+            "PT30M",
+            "PT1H",
+            "PT6H",
+            "PT12H",
+            "P1D"
+          ],
+          "title": "interval",
+          "type": "string"
+        },
+        "metricName": {
+          "default": "Percentage CPU",
+          "description": "The name of the metric to gather from the Virtual Machine.",
+          "enum": [
+            "Percentage CPU"
+          ],
+          "title": "metricName",
+          "type": "string"
+        },
+        "pollingInterval": {
+          "default": "1h",
+          "description": "Polling interval to update metrics, formatted as hh:mm.",
+          "title": "pollingInterval",
+          "type": "string"
+        },
+        "scraperDatabaseConfigRef": {
+          "additionalProperties": false,
+          "description": "Database configuration to connect to (cratedb).",
+          "properties": {
+            "name": {
+              "default": "finops-database-handler",
+              "description": "Name of the DatabaseConfig object.",
+              "title": "name",
+              "type": "string"
+            },
+            "namespace": {
+              "default": "krateo-system",
+              "description": "Namespace of the DatabaseConfig object.",
+              "title": "namespace",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "namespace"
+          ],
+          "title": "scraperDatabaseConfigRef",
+          "type": "object"
+        }
+      },
+      "required": [
+        "timespan",
+        "interval",
+        "metricName",
+        "pollingInterval",
+        "scraperDatabaseConfigRef"
+      ],
+      "title": "metricExporter",
+      "type": "object"
+    },
+    "policyAdditionalValues": {
+      "additionalProperties": false,
+      "description": "Values for the Moving Window microservice endpoint secret.",
+      "properties": {
+        "cronJobSchedule": {
+          "default": "0 0 * * *",
+          "description": "Polling rate of the optimization policy. See https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/#schedule-syntax for details.",
+          "title": "cronJobSchedule",
+          "type": "string"
+        },
+        "optimizationServiceEndpointRef": {
+          "additionalProperties": false,
+          "description": "Moving window microservice endpoint.",
+          "properties": {
+            "name": {
+              "default": "finops-moving-window-microservice-endpoint",
+              "description": "Name of the Moving window microservice endpoint.",
+              "title": "name",
+              "type": "string"
+            },
+            "namespace": {
+              "default": "azure-pricing-system",
+              "description": "Namespace of the Moving window microservice endpoint.",
+              "title": "namespace",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "namespace"
+          ],
+          "title": "optimizationServiceEndpointRef",
+          "type": "object"
+        }
+      },
+      "required": [
+        "cronJobSchedule",
+        "optimizationServiceEndpointRef"
+      ],
+      "title": "policyAdditionalValues",
+      "type": "object"
+    },
+    "global": {
+      "additionalProperties": true,
+      "description": "Global balues passed to the chart's dependencies.",
+      "properties": {
+        "tableName": {
+          "default": "finops",
+          "description": "Name of the Table in the FinOps database to get costs and metrics from.",
+          "title": "tableName",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tableName"
+      ],
+      "title": "global",
+      "type": "object"
+    },
+    "portal": {
+      "additionalProperties": true,
+      "description": "Enable or disable the portal for the composition.",
+      "properties": {
+        "enabled": {
+          "default": true,
+          "title": "enabled",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "enabled"
+      ],
+      "title": "portal",
+      "type": "object"
+    },
+    "optimization": {
+      "default": "The resource utilization and the proposed optimization for the given resource.",
+      "description": "The string for the table in the FinOps Tab of the portal",
+      "title": "optimization",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "vmSize",
+    "vmComputerName",
+    "vmAdminUsername",
+    "vmPassword",
+    "armRegionName",
+    "resourceGroupName",
+    "webhook",
+    "global",
+    "portal",
+    "metricExporter",
+    "policyAdditionalValues"
+  ],
+  "type": "object"
+}
