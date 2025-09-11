@@ -31,7 +31,7 @@ dependencies:
 home: https://krateo.io
 icon: "https://github.com/krateoplatformops/krateo/blob/main/docs/media/logo.svg"
 keywords:
-  - portal
+  - finops
 sources:
   - https://github.com/krateoplatformops-blueprints/azure-vm-finops
 annotations:
