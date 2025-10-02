@@ -141,7 +141,7 @@ Finally, add the button to your panel:
       - resourceRefId: template-panel-button
     tags: 
       - azure-pricing-system
-      - "0.1.2"
+      - "1.0.0"
     icon:
 ...
       namespace: azure-pricing-system

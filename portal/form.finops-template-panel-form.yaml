@@ -16,11 +16,12 @@ spec:
           url: "/compositions"
           timeout: 50
         payloadToOverride:
+        - name: spec
+          value: ${ .json }
         - name: metadata.name
-          value: ${ name }
+          value: ${ .json.name }
         - name: metadata.namespace
           value: ${ "azure-pricing-system" }
-        payloadKey: spec
         resourceRefId: resource-ref-1
         type: rest
         headers:
@@ -30,7 +31,7 @@ spec:
     namespace: azure-pricing-system
   resourcesRefs:
     items:
-    - apiVersion: composition.krateo.io/v0-1-2
+    - apiVersion: composition.krateo.io/v1-0-0
       id: resource-ref-1
       name: new-app
       namespace: azure-pricing-system
