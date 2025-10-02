@@ -11,10 +11,12 @@ spec:
     clickActionId: cleanup
     actions:
       rest:
-        - id: cleanup
-          resourceRefId: cleanup
-          type: rest
-          onSuccessNavigateTo: /templates
+      - id: cleanup
+        resourceRefId: cleanup
+        type: rest
+        onSuccessNavigateTo: /templates
+        headers:
+          - "Content-Type: application/json"
   resourcesRefs:
     items:
     - id: cleanup

@@ -163,7 +163,7 @@ spec:
   chart:
     repo: vm-azure
     url: https://marketplace.krateo.io
-    version: "0.1.2"
+    version: "1.0.0"
 EOF
 ```
 

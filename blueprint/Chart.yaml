@@ -20,7 +20,7 @@ version: CHART_VERSION
 dependencies:
 - name: portal-composition-page-generic-finops
   condition: portal.enabled
-  version: "1.0.0"
+  version: "1.0.1"
   repository: "https://marketplace.krateo.io"
   alias: portal
 - name: finops-webhook-template
@@ -32,7 +32,8 @@ home: https://krateo.io
 icon: "https://github.com/krateoplatformops/krateo/blob/main/docs/media/logo.svg"
 keywords:
   - finops
+  - operations
 sources:
   - https://github.com/krateoplatformops-blueprints/azure-vm-finops
 annotations:
-  krateoSupportedVersion: ">= 2.5.1"
+  krateoSupportedVersion: ">= 2.6.0"
