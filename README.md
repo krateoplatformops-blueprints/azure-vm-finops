@@ -1,10 +1,7 @@
 # Krateo Composable FinOps Template for an Azure Virtual Machine
-This repository contains a Composition Definition for Krateo that leverages the Krateo Composable FinOps components to integrate resources created through the Azure Operator, the pricing visualization flow, the cost and usages collections and optimization. The composition creates a Virtual Machine on Azure through the Azure operator, visualizing it in the frontend through a card widget and custom form. The widget shows the pricing information retrieved through the FinOps module. Inside the composition page, the FinOps tab allows to see costs and usages of the virtual machine.
+This repository contains a Blueprint for Krateo that leverages the Krateo Composable FinOps components to integrate resources created through the Azure Operator, the cost and usages collections and optimization. The composition creates a Virtual Machine on Azure through the Azure operator, visualizing it in the frontend through a card widget and custom form. Inside the composition page, the FinOps tab allows to see costs and usages of the virtual machine.
 
-It achieves so through the following components:
- - [finops-composition-definition-parser](https://github.com/krateoplatformops/finops-composition-definition-parser): this component parses the annotations contained in this chart, with the name `focus-resource-name`;
- - [azure-pricing-rest-dynamic-controller-plugin](https://github.com/krateoplatformops/azure-pricing-rest-dynamic-controller-plugin): plugin for the operator generator to gather data from the Azure pricing API;
- - [azure-pricing-finops](https://github.com/krateoplatformops-blueprints/azure-pricing-finops): this composition definition integrates a custom resource for the generator operator that fetches data from the Azure pricing API and the custom resource for the FOCUS operator, which allows the fetched pricing information to be stored into the database.
+It achieves so through the following component:
  - [portal-composition-page-generic-finops](https://github.com/krateoplatformops-blueprints/portal-composition-page-generic-finops): this frontend extension allows to show a breakdown of the costs of the composition and the usage metrics.
  - all other components from Krateo Composable FinOps: [finops-operator-exporter](https://github.com/krateoplatformops/finops-operator-exporter), [finops-operator-scraper](https://github.com/krateoplatformops/finops-operator-scraper), [finops-operator-focus](https://github.com/krateoplatformops/finops-operator-focus) and [finops-database-handler](https://github.com/krateoplatformops/finops-database-handler)
 
@@ -12,7 +9,7 @@ Checkout the [cheatsheet](cheatsheet.md) for an in-depth guide to Krateo Composa
 
 The `values.yaml` file contains the annotations for [krateoctl](https://github.com/krateoplatformops/krateoctl) to support the automatic generation of the `values.schema.json`.
 
-Requires `Krateo 2.5.1` or more recent.
+Requires `Krateo 3.0.0`.
 
 ## Summary
 
@@ -22,21 +19,7 @@ Requires `Krateo 2.5.1` or more recent.
 4. [Installation](#Installation)
 5. [Cost and Usage Metrics](#cost-and-usage-metrics)
 
-## Architecture
-This composition definition uses the components from the following architecture:
-
-<p align="center">
-<img src="/_diagrams/architecture.png" width="800">
-</p>
-
 ## Examples
-The following figure shows an example of the pricing information retrieved from the Azure Pricing API, placed inside the side menu:
-<p align="center">
-<img src="/_diagrams/pricing_frontend.png" width="800">
-</p>
-
-<sub>Note: The `1 GB/Month` expenditure has been added through the API as an example of multiple values and will not appear when installing the composition.</sub>
-
 The FinOps tab will look like this when populated with metrics:
 <p align="center">
 <img src="/_diagrams/metrics_frontend.png" width="800">
@@ -105,71 +88,27 @@ stringData:
 EOF
 ```
 
-Install the [azure-pricing-rest-dynamic-controller-plugin](https://github.com/krateoplatformops/azure-pricing-rest-dynamic-controller-plugin):
-```sh
-helm install azure-pricing-rest-dynamic-controller-plugin krateo/azure-pricing-rest-dynamic-controller-plugin -n azure-pricing-system
-```
-
-Install the [azure-pricing-finops](https://github.com/krateoplatformops-blueprints/azure-pricing-finops) composition definition:
+Install the composition definition for this component with the portal blueprint page:
 ```sh
 cat <<EOF | kubectl apply -f -
-apiVersion: core.krateo.io/v1alpha1
-kind: CompositionDefinition
+apiVersion: composition.krateo.io/v1-0-6
+kind: PortalBlueprintPage
 metadata:
-  annotations:
-     "krateo.io/connector-verbose": "true"
-  name: azure-pricing-finops
-  namespace: azure-pricing-system
-spec:
-  chart:
-    repo: azure-pricing-finops
-    url: https://marketplace.krateo.io
-    version: "0.1.0"
-EOF
-```
-
-Install the composition for the [azure-pricing-finops](https://github.com/krateoplatformops-blueprints/azure-pricing-finops), which creates the `DataPresentationAzure` resource, managed by the [rest-dynamic-controller](https://github.com/krateoplatformops/rest-dynamic-controller). Then, the [composition-dynamic-controller](https://github.com/krateoplatformops/composition-dynamic-controller) will install the FocusConfig for the [finops-operator-focus](https://github.com/krateoplatformops/finops-operator-focus), which will start the exporter/scraper flow.
-```sh
-cat <<EOF | kubectl apply -f -
-apiVersion: composition.krateo.io/v0-1-0
-kind: AzurePricingFinops
-metadata:
-  name: finops-example-azure-vm-pricing
-  namespace: azure-pricing-system
-spec:
-  annotationKey: krateo-finops-focus-resource
-  filter: serviceName eq 'Virtual Machines' and armSkuName eq 'Standard_B2s' and type eq 'Consumption'
-  operatorFocusNamespace: krateo-system
-  scraperConfig:
-    tableName: pricing_table
-    pollingInterval: "1h"
-    scraperDatabaseConfigRef: 
-      name: finops-database-handler
-      namespace: krateo-system
-EOF
-```
-
-Install the composition definition for this component:
-```sh
-cat <<EOF | kubectl apply -f -
-apiVersion: core.krateo.io/v1alpha1
-kind: CompositionDefinition
-metadata:
-  annotations:
-     "krateo.io/connector-verbose": "true"
   name: vm-azure
   namespace: azure-pricing-system
 spec:
-  chart:
+  blueprint:
     repo: vm-azure
     url: https://marketplace.krateo.io
-    version: "1.0.0"
+    version: 1.1.0
+    hasPage: true
+  form:
+    alphabeticalOrder: false
+  panel:
+    title: VM Azure with FinOps 
+    icon:
+      name: fa-dollars
 EOF
-```
-
-Install the resources for the frontend: 
-```sh
-kubectl apply -f ./portal/
 ```
 
 Install the [finops-moving-window-microservice](https://github.com/krateoplatformops/finops-moving-window-microservice) with Helm:
