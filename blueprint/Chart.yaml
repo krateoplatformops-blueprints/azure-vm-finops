@@ -36,4 +36,4 @@ keywords:
 sources:
   - https://github.com/krateoplatformops-blueprints/azure-vm-finops
 annotations:
-  krateoSupportedVersion: ">= 2.6.0"
+  krateoSupportedVersion: ">= 3.0.0"
